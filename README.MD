@@ -1,21 +1,28 @@
 # ApplyTrail AI
 
-A job application tracking platform built using Java and Spring Boot.
-The project helps users manage job applications and track their
-application status throughout the recruitment process.
+ApplyTrail AI is a job application tracking platform built using
+Java, Spring Boot and PostgreSQL.
+
+The application helps job seekers organize their job applications,
+manage application details and track recruitment progress through
+REST APIs.
 
 ## Project Status
 
-Currently under development — Phase 1: Backend REST API.
+Currently under development — Phase 2: Database Integration.
 
 ## Features Implemented
 
 - Create a job application
 - Retrieve all job applications
-- Find a job application by ID
+- Retrieve a job application by ID
 - Update existing job application details
 - Delete a job application
 - Handle missing records with HTTP 404 responses
+- PostgreSQL database integration
+- Automatic primary key generation
+- Persistent data storage
+- Layered backend architecture
 
 ## Technology Stack
 
@@ -24,54 +31,106 @@ Currently under development — Phase 1: Backend REST API.
 | Java 17 | Programming language |
 | Spring Boot | Backend framework |
 | Spring Web | REST API development |
+| Spring Data JPA | Database operations |
+| Hibernate | Object Relational Mapping |
+| PostgreSQL | Relational database |
+| JDBC | Database connectivity |
 | Maven | Dependency management |
-| ArrayList | In-memory data storage |
 | Postman | API testing |
 | Git & GitHub | Version control |
 
-## Project Architecture
+## System Architecture
 
-```text
-Client / Postman
-       |
-       v
-JobController
-       |
-       v
-JobService
-       |
-       v
-ArrayList<Job>
+```mermaid
+flowchart TD
+    A[Client / Postman] --> B[JobController]
+    B --> C[JobService]
+    C --> D[JobRepository]
+    D --> E[Spring Data JPA]
+    E --> F[Hibernate ORM]
+    F --> G[(PostgreSQL Database)]
 ```
+
+## Architecture Layers
+
+| Layer | Responsibility |
+| ------- | ---------------- |
+| Controller | Handles HTTP requests and responses |
+| Service | Manages business logic |
+| Repository | Performs database operations |
+| Entity | Maps Java objects to database tables |
+| Database | Stores application records |
 
 ## Project Structure
 
 ```text
-src/main/java/com/sandeep/applyTrail/
-├── controller/
-│   ├── HomeController.java
-│   └── JobController.java
-├── model/
-│   └── Job.java
-├── service/
-│   └── JobService.java
-└── ApplyTrailApplication.java
+applyTrail/
+├── src/
+│   ├── main/
+│   │   ├── java/com/sandeep/applyTrail/
+│   │   │   ├── controller/
+│   │   │   │   ├── HomeController.java
+│   │   │   │   └── JobController.java
+│   │   │   ├── model/
+│   │   │   │   └── Job.java
+│   │   │   ├── repository/
+│   │   │   │   └── JobRepository.java
+│   │   │   ├── service/
+│   │   │   │   └── JobService.java
+│   │   │   └── ApplyTrailApplication.java
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/
+├── .gitignore
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
 ```
 
+## Database Design
+
+Database: `applytrail_db`
+
+Table: `jobs`
+
+| Column | Data Type | Description |
+| -------- | ----------- | ------------- |
+| id | BIGINT | Auto-generated primary key |
+| company_name | VARCHAR(255) | Company name |
+| role | VARCHAR(255) | Job designation |
+| salary | NUMERIC(38,2) | Salary amount |
+| status | VARCHAR(255) | Application status |
+
 ## REST API Endpoints
+
+Base URL: `http://localhost:8080`
 
 | Method | Endpoint | Description |
 | -------- | ---------- | ------------- |
 | GET | /api/hello | Welcome message |
 | POST | /api/jobs | Create a job application |
 | GET | /api/jobs | Retrieve all applications |
-| GET | /api/jobs/{id} | Retrieve an application by ID |
+| GET | /api/jobs/{id} | Retrieve by ID |
 | PUT | /api/jobs/{id} | Update an application |
 | DELETE | /api/jobs/{id} | Delete an application |
 
-## Sample API Request
+## Sample API Requests
 
-POST /api/jobs
+### Create Job Application
+
+`POST /api/jobs`
+
+```json
+{
+    "companyName": "Amazon",
+    "role": "Java Developer",
+    "salary": 800000,
+    "status": "Applied"
+}
+```
+
+### Example Response
 
 ```json
 {
@@ -83,17 +142,83 @@ POST /api/jobs
 }
 ```
 
-## How to Run
+The database generates the ID automatically.
+
+### Update Job Application
+
+`PUT /api/jobs/1`
+
+```json
+{
+    "companyName": "Amazon",
+    "role": "Backend Developer",
+    "salary": 1200000,
+    "status": "Interview"
+}
+```
+
+### Delete Job Application
+
+`DELETE /api/jobs/1`
+
+Expected response: `204 No Content`
+
+## Installation and Setup
 
 ### Prerequisites
 
 - Java 17
+- PostgreSQL
 - Git
 - Postman (optional)
 
-### Start the Application
+### 1. Clone the Repository
 
-Open the project directory in a terminal.
+```bash
+git clone https://github.com/B-Sandeep-Raj/applytrail-ai.git
+cd applytrail-ai
+```
+
+### 2. Create PostgreSQL Database
+
+```sql
+CREATE DATABASE applytrail_db;
+```
+
+### 3. Database Configuration
+
+Configure `src/main/resources/application.properties`.
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/applytrail_db
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+```
+
+### 4. Configure Environment Variables
+
+Windows PowerShell:
+
+```powershell
+$env:DB_USERNAME="postgres"
+$env:DB_PASSWORD=([System.Net.NetworkCredential]::new("", (Read-Host "Database Password" -AsSecureString))).Password
+```
+
+Linux / macOS (Bash):
+
+```bash
+export DB_USERNAME="postgres"
+read -rs -p "Database Password: " DB_PASSWORD
+export DB_PASSWORD
+```
+
+Keep database credentials out of version control.
+
+### 5. Run the Application
 
 Windows:
 
@@ -107,13 +232,11 @@ Linux / macOS:
 ./mvnw spring-boot:run
 ```
 
-### Access the API
+### 6. Access the API
 
 <http://localhost:8080/api/jobs>
 
 ## API Testing
-
-CRUD endpoints have been manually tested using Postman.
 
 | Operation | Expected HTTP Status |
 | ----------- | --------------------- |
@@ -123,36 +246,93 @@ CRUD endpoints have been manually tested using Postman.
 | Delete | 204 No Content |
 | Missing Record | 404 Not Found |
 
-## Current Limitations
+## Development Progress
 
-- Data is stored in memory using ArrayList.
-- Application records are lost when the server restarts.
-- IDs are currently provided by the client.
-- Authentication and authorization are pending.
+### Phase 1 — Backend Foundation
 
-## Development Roadmap
-
-- [x] Spring Boot project setup
+- [x] Spring Boot project initialization
 - [x] REST API development
-- [x] Model, Service and Controller layers
+- [x] Controller and Service layers
+- [x] Object-oriented programming
+- [x] Constructor dependency injection
 - [x] CRUD operations
-- [x] Postman testing
-- [ ] PostgreSQL database integration
-- [ ] Spring Data JPA and Hibernate
+- [x] Manual API testing using Postman
+
+### Phase 2 — Database Integration
+
+- [x] PostgreSQL installation and configuration
+- [x] Database connectivity
+- [x] Spring Data JPA integration
+- [x] Hibernate ORM
+- [x] Entity mapping
+- [x] Repository layer
+- [x] Automatic ID generation
+- [x] Replace in-memory storage with PostgreSQL
+- [x] Verify data persistence after application restart
+- [ ] Verify database-backed update and delete operations
+
+### Phase 3 — Backend Enhancements
+
+- [ ] Data Transfer Objects (DTO)
 - [ ] Input validation
 - [ ] Global exception handling
-- [ ] Authentication and authorization
-- [ ] Search and pagination
-- [ ] React frontend
-- [ ] AI-powered resume analysis
+- [ ] Duplicate application prevention
+- [ ] Search and filtering
+- [ ] Pagination and sorting
+
+### Phase 4 — Security
+
+- [ ] Spring Security
+- [ ] User registration and login
+- [ ] Password hashing
+- [ ] JWT authentication
+- [ ] Role-based authorization
+- [ ] User-level data isolation
+
+### Phase 5 — Frontend
+
+- [ ] React and TypeScript
+- [ ] Responsive dashboard
+- [ ] Application management
+- [ ] Interview scheduling
+- [ ] Application analytics
+
+### Phase 6 — AI Integration
+
+- [ ] Spring AI
+- [ ] Resume parsing
+- [ ] Large Language Model integration
+- [ ] Vector embeddings
+- [ ] pgvector integration
+- [ ] Semantic job matching
 - [ ] RAG-based career assistant
-- [ ] Automated testing
-- [ ] Docker and cloud deployment
+- [ ] AI-powered skill gap analysis
+
+### Phase 7 — Production Engineering
+
+- [ ] JUnit and Mockito testing
+- [ ] Integration testing
+- [ ] Database migrations
+- [ ] Redis caching
+- [ ] Docker containerization
+- [ ] GitHub Actions CI/CD
+- [ ] Performance testing
+- [ ] Monitoring and logging
+- [ ] Cloud deployment
+
+## Current Limitations
+
+- Authentication and authorization are pending.
+- Application records are not yet isolated by user.
+- Input validation is limited.
+- Automated test coverage is pending.
+- Frontend and AI features are under development.
+- The application is intended for local development.
 
 ## Author
 
 **B. Sandeep Raj**
 
-Computer Science Engineering Student
+Engineering Student | Aspiring Software Engineer
 
-GitHub: <https://github.com/B-Sandeep-Raj>
+GitHub: [B-Sandeep-Raj](https://github.com/B-Sandeep-Raj)
