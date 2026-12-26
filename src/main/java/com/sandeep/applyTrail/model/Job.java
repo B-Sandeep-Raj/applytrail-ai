@@ -1,16 +1,27 @@
 package com.sandeep.applyTrail.model;
-
 import java.math.BigDecimal;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "jobs")
 public class Job {
 
-    private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     private String companyName;
     private String role;
     private BigDecimal salary;
     private String status;
 
-    public long getId() {
+    
+    public Long getId() {
         return id;
     }
 
@@ -30,7 +41,7 @@ public class Job {
         return status;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

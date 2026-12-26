@@ -1,35 +1,30 @@
 package com.sandeep.applyTrail.service;
 
+import com.sandeep.applyTrail.repository.JobRepository;
 import com.sandeep.applyTrail.model.Job;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class JobService {
 
-    private final List<Job> jobs = new ArrayList<>();
+    private final JobRepository jobRepository;
+
+    public JobService(JobRepository jobRepository) {
+        this.jobRepository = jobRepository;
+    }
 
     public Job addJob(Job job) {
-        jobs.add(job);
-        return job;
+        job.setId(null);
+        return jobRepository.save(job);
     }
 
     public List<Job> getAllJobs() {
-        return jobs;
-
+        return jobRepository.findAll();
     }
 
     public Job getJobById(long id) {
-
-        for (Job job : jobs) {
-
-            if (job.getId() == id) {
-                return job;
-            }
-        }
-
-        return null;
+        return jobRepository.findById(id).orElse(null);
     }
 
     public Job updateJob(long id, Job updatedJob) {
@@ -45,18 +40,18 @@ public class JobService {
         existingJob.setSalary(updatedJob.getSalary());
         existingJob.setStatus(updatedJob.getStatus());
 
-        return existingJob;
+        return jobRepository.save(existingJob);
     }
 
     public boolean deleteJob(long id) {
 
-    Job job = getJobById(id);
+        Job job = getJobById(id);
 
-    if (job == null) {
-        return false;
+        if (job == null) {
+            return false;
+        }
+
+        jobRepository.delete(job);
+        return true;
     }
-
-    return jobs.remove(job);
-}
-
 }
