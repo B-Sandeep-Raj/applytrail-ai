@@ -48,4 +48,15 @@ public class JobService {
         return existingJob;
     }
 
+    public boolean deleteJob(long id) {
+
+    Job job = getJobById(id);
+
+    if (job == null) {
+        return false;
+    }
+
+    return jobs.remove(job);
+}
+
 }
