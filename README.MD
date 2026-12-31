@@ -273,9 +273,13 @@ Linux / macOS:
 
 ### Phase 3 — Backend Enhancements
 
-- [ ] Data Transfer Objects (DTO)
-- [ ] Input validation
-- [ ] Global exception handling
+- [x] Request DTO implementation
+- [x] Input validation using Jakarta Validation
+- [x] Global exception handling
+- [x] Custom JobNotFoundException
+- [x] HTTP 400 and 404 error responses
+- [x] Manual API testing using Postman
+- [ ] Response DTO implementation
 - [ ] Duplicate application prevention
 - [ ] Search and filtering
 - [ ] Pagination and sorting

@@ -12,8 +12,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sandeep.applyTrail.dto.JobRequestDTO;
 import com.sandeep.applyTrail.model.Job;
 import com.sandeep.applyTrail.service.JobService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -31,8 +34,8 @@ public class JobController {
     }
 
     @PostMapping
-    public Job addJob(@RequestBody Job job) {
-        return jobService.addJob(job);
+    public Job addJob(@Valid @RequestBody JobRequestDTO request) {
+        return jobService.addJob(request);
     }
 
     @GetMapping("/{id}")
@@ -51,9 +54,9 @@ public class JobController {
     @PutMapping("/{id}")
     public ResponseEntity<Job> updateJob(
             @PathVariable long id,
-            @RequestBody Job updatedJob) {
+            @Valid @RequestBody JobRequestDTO request) {
 
-        Job job = jobService.updateJob(id, updatedJob);
+        Job job = jobService.updateJob(id, request);
 
         if (job == null) {
             return ResponseEntity.notFound().build();
@@ -61,18 +64,12 @@ public class JobController {
 
         return ResponseEntity.ok(job);
     }
-
-    @DeleteMapping("/{id}")
+@DeleteMapping("/{id}")
 public ResponseEntity<Void> deleteJob(
         @PathVariable long id) {
 
-    boolean deleted = jobService.deleteJob(id);
+    jobService.deleteJob(id);
 
-    if (deleted) {
-        return ResponseEntity.noContent().build();
-    }
-
-    return ResponseEntity.notFound().build();
+    return ResponseEntity.noContent().build();
 }
-
 }

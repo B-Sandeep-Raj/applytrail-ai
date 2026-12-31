@@ -1,9 +1,13 @@
 package com.sandeep.applyTrail.service;
 
-import com.sandeep.applyTrail.repository.JobRepository;
-import com.sandeep.applyTrail.model.Job;
-import org.springframework.stereotype.Service;
 import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.sandeep.applyTrail.dto.JobRequestDTO;
+import com.sandeep.applyTrail.exception.JobNotFoundException;
+import com.sandeep.applyTrail.model.Job;
+import com.sandeep.applyTrail.repository.JobRepository;
 
 @Service
 public class JobService {
@@ -14,8 +18,15 @@ public class JobService {
         this.jobRepository = jobRepository;
     }
 
-    public Job addJob(Job job) {
-        job.setId(null);
+    public Job addJob(JobRequestDTO request) {
+
+        Job job = new Job();
+
+        job.setCompanyName(request.getCompanyName());
+        job.setRole(request.getRole());
+        job.setSalary(request.getSalary());
+        job.setStatus(request.getStatus());
+
         return jobRepository.save(job);
     }
 
@@ -24,34 +35,27 @@ public class JobService {
     }
 
     public Job getJobById(long id) {
-        return jobRepository.findById(id).orElse(null);
+        return jobRepository.findById(id)
+                .orElseThrow(() ->
+                        new JobNotFoundException("Job not found with id: " + id));
     }
 
-    public Job updateJob(long id, Job updatedJob) {
+    public Job updateJob(long id, JobRequestDTO request) {
 
         Job existingJob = getJobById(id);
 
-        if (existingJob == null) {
-            return null;
-        }
-
-        existingJob.setCompanyName(updatedJob.getCompanyName());
-        existingJob.setRole(updatedJob.getRole());
-        existingJob.setSalary(updatedJob.getSalary());
-        existingJob.setStatus(updatedJob.getStatus());
+        existingJob.setCompanyName(request.getCompanyName());
+        existingJob.setRole(request.getRole());
+        existingJob.setSalary(request.getSalary());
+        existingJob.setStatus(request.getStatus());
 
         return jobRepository.save(existingJob);
     }
 
-    public boolean deleteJob(long id) {
+    public void deleteJob(long id) {
 
         Job job = getJobById(id);
 
-        if (job == null) {
-            return false;
-        }
-
         jobRepository.delete(job);
-        return true;
     }
 }
